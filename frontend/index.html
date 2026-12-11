@@ -1,0 +1,623 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0D0D0D">
+    <title>FitAI - Fitness Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Lucide icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- Mobile overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-icon"><i data-lucide="activity"></i></div>
+            <div>
+                <h1>Fit<span>AI</span></h1>
+                <p>YOUR FITNESS COMPANION</p>
+            </div>
+        </div>
+
+        <div class="sidebar-label">MENU</div>
+
+        <nav class="navigation">
+            <a href="#dashboard" class="nav-link active" data-section="dashboard">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="#calories" class="nav-link" data-section="calories">
+                <i data-lucide="flame"></i>
+                <span>Calories</span>
+            </a>
+
+            <a href="#nutrition" class="nav-link" data-section="nutrition">
+                <i data-lucide="salad"></i>
+                <span>Nutrition</span>
+            </a>
+
+            <a href="#workout" class="nav-link" data-section="workout">
+                <i data-lucide="dumbbell"></i>
+                <span>Workout Plans</span>
+            </a>
+
+            <a href="#progress" class="nav-link" data-section="progress">
+                <i data-lucide="chart-no-axes-combined"></i>
+                <span>Progress</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-tip">
+                <div class="tip-icon"><i data-lucide="lightbulb"></i></div>
+                <h3>Stay consistent!</h3>
+                <p>Small steps every day lead to big results.</p>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="avatar">F</div>
+                <div>
+                    <strong>FitAI User</strong>
+                    <span>Fitness journey</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+
+        <!-- Top bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">
+                    <i data-lucide="menu"></i>
+                </button>
+
+                <div>
+                    <p class="eyebrow">YOUR FITNESS SPACE</p>
+                    <h2 id="pageTitle">FitAI Dashboard</h2>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="search-box">
+                    <i data-lucide="search"></i>
+                    <input type="search" id="dashboardSearch" placeholder="Search sections...">
+                </div>
+
+                <div class="today-badge">
+                    <i data-lucide="calendar-days"></i>
+                    <span id="todayDate">Today</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard overview -->
+        <section class="dashboard-section" id="dashboard">
+
+            <div class="welcome-banner">
+                <div class="welcome-content">
+                    <span class="welcome-tag">WELCOME TO FITAI</span>
+                    <h1>Build a stronger<br> <span>you.</span></h1>
+                    <p>Your fitness journey starts with one step. Track your activity, understand your nutrition, and stay consistent.</p>
+                    <a href="#calories" class="primary-link">
+                        Get started <i data-lucide="arrow-up-right"></i>
+                    </a>
+                </div>
+
+                <div class="welcome-decoration">
+                    <div class="decoration-circle circle-one"></div>
+                    <div class="decoration-circle circle-two"></div>
+                    <div class="decoration-icon"><i data-lucide="activity"></i></div>
+                    <span>TRAIN SMART</span>
+                </div>
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">YOUR OVERVIEW</p>
+                    <h2>Fitness dashboard</h2>
+                </div>
+                <span class="live-label"><span></span> Your workspace</span>
+            </div>
+
+            <!-- Overview cards -->
+            <div class="overview-grid">
+                <article class="overview-card">
+                    <div class="overview-top">
+                        <div class="overview-icon lime-icon"><i data-lucide="flame"></i></div>
+                        <span class="card-tag">CALORIES</span>
+                    </div>
+                    <p class="overview-value" id="overviewCalories">--</p>
+                    <p class="overview-caption">Last predicted calories</p>
+                </article>
+
+                <article class="overview-card">
+                    <div class="overview-top">
+                        <div class="overview-icon purple-icon"><i data-lucide="target"></i></div>
+                        <span class="card-tag">DAILY TARGET</span>
+                    </div>
+                    <p class="overview-value" id="overviewTarget">--</p>
+                    <p class="overview-caption">Estimated daily calories</p>
+                </article>
+
+                <article class="overview-card">
+                    <div class="overview-top">
+                        <div class="overview-icon blue-icon"><i data-lucide="droplets"></i></div>
+                        <span class="card-tag">HYDRATION</span>
+                    </div>
+                    <p class="overview-value" id="overviewWater">0/8</p>
+                    <p class="overview-caption">Glasses of water today</p>
+                </article>
+
+                <article class="overview-card">
+                    <div class="overview-top">
+                        <div class="overview-icon orange-icon"><i data-lucide="scale"></i></div>
+                        <span class="card-tag">WEIGHT</span>
+                    </div>
+                    <p class="overview-value" id="overviewWeight">--</p>
+                    <p class="overview-caption">Latest recorded weight</p>
+                </article>
+            </div>
+
+            <!-- Dashboard bento shortcuts -->
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">EXPLORE YOUR TOOLS</p>
+                    <h2>Your fitness tools</h2>
+                </div>
+            </div>
+
+            <div class="tools-grid">
+                <a href="#calories" class="tool-card tool-calories">
+                    <div class="tool-icon"><i data-lucide="flame"></i></div>
+                    <div>
+                        <h3>Calories prediction</h3>
+                        <p>Estimate calories burned during exercise using Machine Learning.</p>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="tool-arrow"></i>
+                </a>
+
+                <a href="#nutrition" class="tool-card tool-nutrition">
+                    <div class="tool-icon"><i data-lucide="salad"></i></div>
+                    <div>
+                        <h3>Nutrition guidance</h3>
+                        <p>Discover your estimated daily calories and macronutrient targets.</p>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="tool-arrow"></i>
+                </a>
+
+                <a href="#workout" class="tool-card tool-workout">
+                    <div class="tool-icon"><i data-lucide="dumbbell"></i></div>
+                    <div>
+                        <h3>Workout plans</h3>
+                        <p>Generate workout suggestions based on your fitness goals.</p>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="tool-arrow"></i>
+                </a>
+
+                <a href="#progress" class="tool-card tool-progress">
+                    <div class="tool-icon"><i data-lucide="trending-up"></i></div>
+                    <div>
+                        <h3>Progress tracking</h3>
+                        <p>Record your weight and visualize your progress over time.</p>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="tool-arrow"></i>
+                </a>
+            </div>
+
+            <!-- Water tracker -->
+            <div class="water-card">
+                <div class="water-info">
+                    <div class="water-icon"><i data-lucide="droplets"></i></div>
+                    <div>
+                        <span class="card-tag">DAILY HYDRATION</span>
+                        <h3>Stay hydrated</h3>
+                        <p>Keep your water intake on track.</p>
+                    </div>
+                </div>
+
+                <div class="water-progress-area">
+                    <div class="water-count">
+                        <strong id="waterCount">0</strong>
+                        <span>/ 8 glasses</span>
+                    </div>
+                    <div class="water-track">
+                        <div class="water-fill" id="waterFill"></div>
+                    </div>
+                </div>
+
+                <button type="button" class="water-add" id="addWater">
+                    <i data-lucide="plus"></i>
+                    Add glass
+                </button>
+            </div>
+        </section>
+
+        <!-- Calories prediction -->
+        <section class="dashboard-section" id="calories">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">MACHINE LEARNING</p>
+                    <h2>Calories burned prediction</h2>
+                    <p class="section-description">Enter your exercise information to estimate calories burned.</p>
+                </div>
+                <div class="heading-icon lime-icon"><i data-lucide="flame"></i></div>
+            </div>
+
+            <div class="feature-layout calories-layout">
+                <div class="form-card">
+                    <div class="card-heading">
+                        <h3>Exercise details</h3>
+                        <span class="card-tag">YOUR INPUT</span>
+                    </div>
+
+                    <form id="fitnessForm" class="modern-form">
+                        <div class="form-field">
+                            <label for="gender">Gender</label>
+                            <select id="gender" required>
+                                <option value="1">Male</option>
+                                <option value="0">Female</option>
+                            </select>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="age">Age</label>
+                            <input type="number" id="age" min="18" max="100" placeholder="e.g. 25" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="height">Height (cm)</label>
+                            <input type="number" id="height" min="1" placeholder="e.g. 175" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="weight">Weight (kg)</label>
+                            <input type="number" id="weight" min="1" step="any" placeholder="e.g. 70" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="duration">Duration (minutes)</label>
+                            <input type="number" id="duration" min="1" placeholder="e.g. 30" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="heartRate">Heart rate (bpm)</label>
+                            <input type="number" id="heartRate" min="1" placeholder="e.g. 120" required>
+                        </div>
+
+                        <div class="form-field full-field">
+                            <label for="bodyTemp">Body temperature (°C)</label>
+                            <input type="number" id="bodyTemp" min="1" step="any" placeholder="e.g. 37" required>
+                        </div>
+
+                        <button type="submit" class="action-button lime-button">
+                            <span class="button-text">Predict calories</span>
+                            <i data-lucide="arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="result-card calorie-result-card">
+                    <div class="card-heading">
+                        <h3>Prediction result</h3>
+                        <span class="result-status"><span></span> ML estimate</span>
+                    </div>
+
+                    <div class="donut-area">
+                        <div class="calorie-donut" id="calorieDonut">
+                            <div class="donut-center">
+                                <strong id="calorieNumber">--</strong>
+                                <span>kcal burned</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 class="result-title" id="calorieResultTitle">Ready when you are</h3>
+                    <p class="result-description" id="result">Enter your exercise details and predict your calories burned.</p>
+
+                    <div class="result-note">
+                        <i data-lucide="info"></i>
+                        <span>This is an estimate generated by your trained Random Forest model.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Nutrition -->
+        <section class="dashboard-section" id="nutrition">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">FUEL YOUR BODY</p>
+                    <h2>Nutrition recommendations</h2>
+                    <p class="section-description">Get estimated daily nutrition targets based on your profile and goal.</p>
+                </div>
+                <div class="heading-icon purple-icon"><i data-lucide="salad"></i></div>
+            </div>
+
+            <div class="feature-layout nutrition-layout">
+                <div class="form-card">
+                    <div class="card-heading">
+                        <h3>Your profile</h3>
+                        <span class="card-tag">PERSONAL DETAILS</span>
+                    </div>
+
+                    <form id="nutritionForm" class="modern-form">
+                        <div class="form-field">
+                            <label for="nutritionAge">Age</label>
+                            <input type="number" id="nutritionAge" min="18" max="100" placeholder="e.g. 25" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="nutritionGender">Gender</label>
+                            <select id="nutritionGender" required>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                            </select>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="nutritionHeight">Height (cm)</label>
+                            <input type="number" id="nutritionHeight" min="1" placeholder="e.g. 175" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="nutritionWeight">Weight (kg)</label>
+                            <input type="number" id="nutritionWeight" min="1" step="any" placeholder="e.g. 70" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="activityLevel">Activity level</label>
+                            <select id="activityLevel" required>
+                                <option value="low">Low</option>
+                                <option value="moderate">Moderate</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="fitnessGoal">Fitness goal</label>
+                            <select id="fitnessGoal" required>
+                                <option value="lose weight">Lose weight</option>
+                                <option value="maintain">Maintain weight</option>
+                                <option value="gain muscle">Gain muscle</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="action-button purple-button">
+                            <span class="button-text">Calculate nutrition</span>
+                            <i data-lucide="arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="result-card nutrition-result-card">
+                    <div class="card-heading">
+                        <h3>Your daily targets</h3>
+                        <span class="card-tag">ESTIMATED</span>
+                    </div>
+
+                    <div class="calorie-target">
+                        <div class="target-icon"><i data-lucide="zap"></i></div>
+                        <div>
+                            <span>Daily calorie target</span>
+                            <strong id="dailyCalories">-- <small>kcal</small></strong>
+                        </div>
+                    </div>
+
+                    <div class="macro-list">
+                        <div class="macro-item">
+                            <div class="macro-header">
+                                <div class="macro-name"><span class="macro-dot protein-dot"></span>Protein</div>
+                                <strong id="proteinValue">-- g</strong>
+                            </div>
+                            <div class="macro-track"><div class="macro-fill protein-fill" id="proteinBar"></div></div>
+                            <div class="macro-footer"><span>Daily target</span><span id="proteinPercent">--</span></div>
+                        </div>
+
+                        <div class="macro-item">
+                            <div class="macro-header">
+                                <div class="macro-name"><span class="macro-dot carbs-dot"></span>Carbs</div>
+                                <strong id="carbsValue">-- g</strong>
+                            </div>
+                            <div class="macro-track"><div class="macro-fill carbs-fill" id="carbsBar"></div></div>
+                            <div class="macro-footer"><span>Daily target</span><span id="carbsPercent">--</span></div>
+                        </div>
+
+                        <div class="macro-item">
+                            <div class="macro-header">
+                                <div class="macro-name"><span class="macro-dot fats-dot"></span>Fats</div>
+                                <strong id="fatsValue">-- g</strong>
+                            </div>
+                            <div class="macro-track"><div class="macro-fill fats-fill" id="fatsBar"></div></div>
+                            <div class="macro-footer"><span>Daily target</span><span id="fatsPercent">--</span></div>
+                        </div>
+                    </div>
+
+                    <div class="water-target">
+                        <i data-lucide="droplets"></i>
+                        <span>Estimated water target</span>
+                        <strong id="nutritionWater">-- ml</strong>
+                    </div>
+
+                    <p id="nutritionResult" class="inline-message">Calculate your nutrition plan to see your estimated daily targets.</p>
+                </div>
+            </div>
+
+            <p class="disclaimer">Nutrition values are general estimates, not medical advice or individualized diet prescriptions.</p>
+        </section>
+
+        <!-- Workout -->
+        <section class="dashboard-section" id="workout">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">MOVE WITH PURPOSE</p>
+                    <h2>Workout plan generator</h2>
+                    <p class="section-description">Build a workout suggestion around your goals and experience.</p>
+                </div>
+                <div class="heading-icon orange-icon"><i data-lucide="dumbbell"></i></div>
+            </div>
+
+            <div class="feature-layout workout-layout">
+                <div class="form-card">
+                    <div class="card-heading">
+                        <h3>Workout preferences</h3>
+                        <span class="card-tag">CUSTOMIZE</span>
+                    </div>
+
+                    <form id="workoutForm" class="modern-form">
+                        <div class="form-field full-field">
+                            <label for="workoutGoal">Fitness goal</label>
+                            <select id="workoutGoal" required>
+                                <option value="lose weight">Lose weight</option>
+                                <option value="maintain">Maintain weight</option>
+                                <option value="gain muscle">Gain muscle</option>
+                            </select>
+                        </div>
+
+                        <div class="form-field full-field">
+                            <label for="trainingLevel">Training level</label>
+                            <select id="trainingLevel" required>
+                                <option value="beginner">Beginner</option>
+                                <option value="intermediate">Intermediate</option>
+                                <option value="advanced">Advanced</option>
+                            </select>
+                        </div>
+
+                        <div class="form-field full-field">
+                            <label for="trainingDays">Training days per week</label>
+                            <select id="trainingDays" required>
+                                <option value="1">1 day</option>
+                                <option value="2">2 days</option>
+                                <option value="3" selected>3 days</option>
+                                <option value="4">4 days</option>
+                                <option value="5">5 days</option>
+                                <option value="6">6 days</option>
+                                <option value="7">7 days</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="action-button orange-button">
+                            <span class="button-text">Generate workout plan</span>
+                            <i data-lucide="arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="result-card workout-result-card">
+                    <div class="card-heading">
+                        <h3>Your workout plan</h3>
+                        <span class="card-tag">YOUR ROUTINE</span>
+                    </div>
+
+                    <div id="workoutResult" class="workout-plan-content">
+                        <div class="empty-state">
+                            <div class="empty-icon"><i data-lucide="dumbbell"></i></div>
+                            <h3>Your plan starts here</h3>
+                            <p>Choose your preferences and generate your workout plan.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Progress -->
+        <section class="dashboard-section" id="progress">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">EVERY STEP COUNTS</p>
+                    <h2>Fitness progress tracking</h2>
+                    <p class="section-description">Record your weight and follow your changes over time.</p>
+                </div>
+                <div class="heading-icon blue-icon"><i data-lucide="trending-up"></i></div>
+            </div>
+
+            <div class="progress-summary-grid">
+                <div class="progress-stat">
+                    <span>Starting weight</span>
+                    <strong id="startingWeight">--</strong>
+                </div>
+                <div class="progress-stat">
+                    <span>Latest weight</span>
+                    <strong id="latestWeight">--</strong>
+                </div>
+                <div class="progress-stat">
+                    <span>Total change</span>
+                    <strong id="weightChange">--</strong>
+                </div>
+            </div>
+
+            <div class="progress-layout">
+                <div class="form-card weight-form-card">
+                    <div class="card-heading">
+                        <h3>Record your weight</h3>
+                        <div class="heading-icon orange-icon small-heading-icon"><i data-lucide="scale"></i></div>
+                    </div>
+
+                    <form id="progressForm" class="modern-form single-column-form">
+                        <div class="form-field">
+                            <label for="progressWeight">Current weight (kg)</label>
+                            <input type="number" id="progressWeight" min="20" max="500" step="0.1" placeholder="e.g. 70.5" required>
+                        </div>
+
+                        <button type="submit" class="action-button lime-button">
+                            <span class="button-text">Save weight record</span>
+                            <i data-lucide="plus"></i>
+                        </button>
+                    </form>
+
+                    <p id="progressResult" class="inline-message">Your weight records will appear here.</p>
+
+                    <div class="history-container">
+                        <h3>Weight history</h3>
+                        <div id="progressHistory">
+                            <p>Loading your progress...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-card chart-card">
+                    <div class="card-heading">
+                        <div>
+                            <h3>Weight progress</h3>
+                            <p class="chart-subtitle">Your recorded weight over time</p>
+                        </div>
+                        <span class="chart-legend"><span></span> Weight</span>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="weightChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="page-footer">
+            <div class="footer-brand">Fit<span>AI</span></div>
+            <p>University Machine Learning Project · 2026</p>
+            <p>Built with Machine Learning and Python</p>
+        </footer>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
