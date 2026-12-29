@@ -1,24 +1,46 @@
 
-from flask import Flask, request, jsonify
+from pathlib import Path
+
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 import joblib
 import pandas as pd
-from pathlib import Path
+
 from api.nutrition import calculate_nutrition
 from api.workout import generate_workout
 from api.progress import add_weight_record, get_progress
 
-app = Flask(__name__)
+
+# Project directories
+BASE_DIR = Path(__file__).resolve().parent.parent
+FRONTEND_DIR = BASE_DIR / "frontend"
+MODEL_PATH = BASE_DIR / "models" / "best_model.pkl"
+
+# Flask application
+app = Flask(
+    __name__,
+    static_folder=str(FRONTEND_DIR),
+    static_url_path=""
+)
+
 CORS(app)
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-model = joblib.load(BASE_DIR / "models" / "best_model.pkl")
+# Load machine learning model
+model = joblib.load(MODEL_PATH)
 
+
+# -------------------------
+# FRONTEND
+# -------------------------
 
 @app.route("/")
 def home():
-    return jsonify({"message": "FitAI API is running!"})
+    return send_from_directory(FRONTEND_DIR, "index.html")
 
+
+# -------------------------
+# CALORIE PREDICTION
+# -------------------------
 
 @app.route("/predict", methods=["POST"])
 def predict():
@@ -48,9 +70,15 @@ def predict():
 
     except (TypeError, ValueError):
         return jsonify({"error": "Please provide valid numeric values."}), 400
-    except Exception:
+
+    except Exception as error:
+        app.logger.exception("Prediction failed")
         return jsonify({"error": "Prediction failed."}), 500
 
+
+# -------------------------
+# NUTRITION
+# -------------------------
 
 @app.route("/nutrition", methods=["POST"])
 def nutrition():
@@ -73,9 +101,15 @@ def nutrition():
 
     except (KeyError, TypeError, ValueError) as error:
         return jsonify({"error": str(error)}), 400
+
     except Exception:
+        app.logger.exception("Nutrition calculation failed")
         return jsonify({"error": "Nutrition calculation failed."}), 500
 
+
+# -------------------------
+# WORKOUT
+# -------------------------
 
 @app.route("/workout", methods=["POST"])
 def workout():
@@ -95,13 +129,24 @@ def workout():
 
     except (KeyError, TypeError, ValueError) as error:
         return jsonify({"error": str(error)}), 400
+
     except Exception:
+        app.logger.exception("Workout generation failed")
         return jsonify({"error": "Workout generation failed."}), 500
 
 
+# -------------------------
+# PROGRESS
+# -------------------------
+
 @app.route("/progress", methods=["GET"])
 def progress():
-    return jsonify(get_progress())
+    try:
+        return jsonify(get_progress())
+
+    except Exception:
+        app.logger.exception("Could not retrieve progress")
+        return jsonify({"error": "Could not retrieve progress."}), 500
 
 
 @app.route("/progress", methods=["POST"])
@@ -121,9 +166,20 @@ def add_progress():
 
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
+
     except Exception:
+        app.logger.exception("Could not save progress")
         return jsonify({"error": "Could not save progress."}), 500
 
 
+# -------------------------
+# HEALTH CHECK
+# -------------------------
+
+@app.route("/api/health")
+def health():
+    return jsonify({"message": "FitAI API is running!"})
+
+
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    app.run(host="0.0.0.0", port=5000, debug=False)
