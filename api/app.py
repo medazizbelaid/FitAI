@@ -4,10 +4,9 @@ from flask_cors import CORS
 import joblib
 import pandas as pd
 from pathlib import Path
-
-from nutrition import calculate_nutrition
-from workout import generate_workout
-from progress import add_weight_record, get_progress
+from api.nutrition import calculate_nutrition
+from api.workout import generate_workout
+from api.progress import add_weight_record, get_progress
 
 app = Flask(__name__)
 CORS(app)
