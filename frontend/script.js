@@ -1,15 +1,15 @@
 
 // =========================================================
-// FITAI REDESIGN - JAVASCRIPT
-// Changed: mobile navigation, search, water tracker,
-// improved loading states, dynamic result cards,
-// nutrition bars, and redesigned Chart.js visualization.
-// Existing Flask API endpoints and payloads are preserved.
+// FITAI - JAVASCRIPT
+// Render deployment configuration
 // =========================================================
 
-const API_URL = "http://127.0.0.1:5000";
+// Empty string means requests use the same domain as the frontend.
+// Works both locally and on Render.
+const API_URL = "";
 
 let weightChart = null;
+
 
 // =========================================================
 // GENERAL HELPERS
@@ -22,8 +22,9 @@ function refreshIcons() {
 }
 
 function setButtonLoading(form, loading, loadingText, originalText) {
-    const button = form.querySelector('button[type="submit"]');
+    if (!form) return;
 
+    const button = form.querySelector('button[type="submit"]');
     if (!button) return;
 
     const text = button.querySelector(".button-text");
@@ -36,6 +37,8 @@ function setButtonLoading(form, loading, loadingText, originalText) {
 }
 
 function showMessage(element, message, type = "info") {
+    if (!element) return;
+
     element.textContent = message;
     element.classList.remove("message-error", "message-success");
 
@@ -59,7 +62,7 @@ async function sendRequest(endpoint, data) {
         });
     } catch (error) {
         throw new Error(
-            "Cannot connect to FitAI. Make sure the Flask backend is running."
+            "Cannot connect to FitAI. Please check your internet connection."
         );
     }
 
@@ -104,24 +107,24 @@ const sidebarOverlay = document.getElementById("sidebarOverlay");
 const navLinks = document.querySelectorAll(".nav-link");
 
 function closeSidebar() {
-    sidebar.classList.remove("open");
-    sidebarOverlay.classList.remove("show");
+    sidebar?.classList.remove("open");
+    sidebarOverlay?.classList.remove("show");
 }
 
 function openSidebar() {
-    sidebar.classList.add("open");
-    sidebarOverlay.classList.add("show");
+    sidebar?.classList.add("open");
+    sidebarOverlay?.classList.add("show");
 }
 
-menuToggle.addEventListener("click", () => {
-    if (sidebar.classList.contains("open")) {
+menuToggle?.addEventListener("click", () => {
+    if (sidebar?.classList.contains("open")) {
         closeSidebar();
     } else {
         openSidebar();
     }
 });
 
-sidebarOverlay.addEventListener("click", closeSidebar);
+sidebarOverlay?.addEventListener("click", closeSidebar);
 
 const pageTitle = document.getElementById("pageTitle");
 
@@ -140,14 +143,20 @@ navLinks.forEach(link => {
 
         const section = link.dataset.section;
 
-        pageTitle.textContent = sectionTitles[section] || "FitAI Dashboard";
+        if (pageTitle) {
+            pageTitle.textContent =
+                sectionTitles[section] || "FitAI Dashboard";
+        }
 
         closeSidebar();
     });
 });
 
 
-// Update active navigation while scrolling
+// =========================================================
+// NAVIGATION WHILE SCROLLING
+// =========================================================
+
 const trackedSections = document.querySelectorAll(".dashboard-section");
 
 if ("IntersectionObserver" in window) {
@@ -161,8 +170,10 @@ if ("IntersectionObserver" in window) {
                     link.classList.toggle("active", isActive);
                 });
 
-                pageTitle.textContent =
-                    sectionTitles[sectionId] || "FitAI Dashboard";
+                if (pageTitle) {
+                    pageTitle.textContent =
+                        sectionTitles[sectionId] || "FitAI Dashboard";
+                }
             }
         });
     }, {
@@ -181,7 +192,7 @@ if ("IntersectionObserver" in window) {
 
 const dashboardSearch = document.getElementById("dashboardSearch");
 
-dashboardSearch.addEventListener("input", function() {
+dashboardSearch?.addEventListener("input", function() {
     const query = this.value.trim().toLowerCase();
 
     const sections = document.querySelectorAll(".dashboard-section");
@@ -248,12 +259,17 @@ function loadWaterCount() {
 let waterCount = loadWaterCount();
 
 function updateWaterDisplay() {
-    waterCountElement.textContent = waterCount;
-    overviewWater.textContent = `${waterCount}/8`;
+    if (waterCountElement) {
+        waterCountElement.textContent = waterCount;
+    }
 
-    const percentage = (waterCount / 8) * 100;
+    if (overviewWater) {
+        overviewWater.textContent = `${waterCount}/8`;
+    }
 
-    waterFill.style.width = `${percentage}%`;
+    if (waterFill) {
+        waterFill.style.width = `${(waterCount / 8) * 100}%`;
+    }
 
     try {
         localStorage.setItem(
@@ -268,10 +284,8 @@ function updateWaterDisplay() {
     }
 }
 
-addWaterButton.addEventListener("click", () => {
-    if (waterCount >= 8) {
-        return;
-    }
+addWaterButton?.addEventListener("click", () => {
+    if (waterCount >= 8) return;
 
     waterCount += 1;
     updateWaterDisplay();
@@ -291,7 +305,7 @@ const calorieResultTitle = document.getElementById("calorieResultTitle");
 const calorieResult = document.getElementById("result");
 const overviewCalories = document.getElementById("overviewCalories");
 
-fitnessForm.addEventListener("submit", async function(event) {
+fitnessForm?.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     if (!fitnessForm.reportValidity()) return;
@@ -306,36 +320,43 @@ fitnessForm.addEventListener("submit", async function(event) {
     showMessage(calorieResult, "Your prediction is being calculated...");
 
     const data = {
-        Gender: Number(document.getElementById("gender").value),
-        Age: Number(document.getElementById("age").value),
-        Height: Number(document.getElementById("height").value),
-        Weight: Number(document.getElementById("weight").value),
-        Duration: Number(document.getElementById("duration").value),
-        Heart_Rate: Number(document.getElementById("heartRate").value),
-        Body_Temp: Number(document.getElementById("bodyTemp").value)
+        Gender: Number(document.getElementById("gender")?.value),
+        Age: Number(document.getElementById("age")?.value),
+        Height: Number(document.getElementById("height")?.value),
+        Weight: Number(document.getElementById("weight")?.value),
+        Duration: Number(document.getElementById("duration")?.value),
+        Heart_Rate: Number(document.getElementById("heartRate")?.value),
+        Body_Temp: Number(document.getElementById("bodyTemp")?.value)
     };
 
     try {
         const prediction = await sendRequest("/predict", data);
-
         const calories = Number(prediction.predicted_calories);
 
         if (!Number.isFinite(calories) || calories < 0) {
             throw new Error("The prediction returned an invalid value.");
         }
 
-        calorieNumber.textContent = calories.toFixed(1);
-        overviewCalories.textContent = Math.round(calories);
+        if (calorieNumber) {
+            calorieNumber.textContent = calories.toFixed(1);
+        }
 
-        // The ring percentage is a visual scale, not a health target.
-        const visualPercentage = Math.min(calories / 1000, 1) * 100;
+        if (overviewCalories) {
+            overviewCalories.textContent = Math.round(calories);
+        }
 
-        calorieDonut.style.setProperty(
-            "--donut-value",
-            `${visualPercentage * 3.6}deg`
-        );
+        if (calorieDonut) {
+            const visualPercentage = Math.min(calories / 1000, 1) * 100;
 
-        calorieResultTitle.textContent = "Prediction complete!";
+            calorieDonut.style.setProperty(
+                "--donut-value",
+                `${visualPercentage * 3.6}deg`
+            );
+        }
+
+        if (calorieResultTitle) {
+            calorieResultTitle.textContent = "Prediction complete!";
+        }
 
         showMessage(
             calorieResult,
@@ -344,8 +365,12 @@ fitnessForm.addEventListener("submit", async function(event) {
         );
 
     } catch (error) {
-        calorieResultTitle.textContent = "Prediction unavailable";
+        if (calorieResultTitle) {
+            calorieResultTitle.textContent = "Prediction unavailable";
+        }
+
         showMessage(calorieResult, error.message, "error");
+
     } finally {
         setButtonLoading(
             fitnessForm,
@@ -387,17 +412,22 @@ function updateMacro(element, bar, percentageElement, value) {
         throw new Error("The nutrition service returned invalid macro values.");
     }
 
-    element.textContent = `${numericValue.toFixed(0)} g`;
+    if (element) {
+        element.textContent = `${numericValue.toFixed(0)} g`;
+    }
 
-    // The API returns recommended targets, not measured food intake.
-    // Therefore the target display is 100% of the recommendation.
-    bar.style.width = numericValue > 0 ? "100%" : "0%";
-    percentageElement.textContent = numericValue > 0
-        ? "100% of target"
-        : "0% of target";
+    if (bar) {
+        bar.style.width = numericValue > 0 ? "100%" : "0%";
+    }
+
+    if (percentageElement) {
+        percentageElement.textContent = numericValue > 0
+            ? "100% of target"
+            : "0% of target";
+    }
 }
 
-nutritionForm.addEventListener("submit", async function(event) {
+nutritionForm?.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     if (!nutritionForm.reportValidity()) return;
@@ -412,51 +442,39 @@ nutritionForm.addEventListener("submit", async function(event) {
     showMessage(nutritionResult, "Calculating your nutrition estimates...");
 
     const data = {
-        age: Number(document.getElementById("nutritionAge").value),
-        gender: document.getElementById("nutritionGender").value,
-        height: Number(document.getElementById("nutritionHeight").value),
-        weight: Number(document.getElementById("nutritionWeight").value),
-        activity_level: document.getElementById("activityLevel").value,
-        goal: document.getElementById("fitnessGoal").value
+        age: Number(document.getElementById("nutritionAge")?.value),
+        gender: document.getElementById("nutritionGender")?.value,
+        height: Number(document.getElementById("nutritionHeight")?.value),
+        weight: Number(document.getElementById("nutritionWeight")?.value),
+        activity_level: document.getElementById("activityLevel")?.value,
+        goal: document.getElementById("fitnessGoal")?.value
     };
 
     try {
         const plan = await sendRequest("/nutrition", data);
-
         const calories = Number(plan.daily_calories);
 
         if (!Number.isFinite(calories) || calories <= 0) {
             throw new Error("The nutrition service returned an invalid calorie target.");
         }
 
-        dailyCalories.innerHTML =
-            `${calories.toFixed(0)} <small>kcal</small>`;
+        if (dailyCalories) {
+            dailyCalories.innerHTML =
+                `${calories.toFixed(0)} <small>kcal</small>`;
+        }
 
-        overviewTarget.textContent = Math.round(calories);
+        if (overviewTarget) {
+            overviewTarget.textContent = Math.round(calories);
+        }
 
-        updateMacro(
-            proteinValue,
-            proteinBar,
-            proteinPercent,
-            plan.protein_g
-        );
+        updateMacro(proteinValue, proteinBar, proteinPercent, plan.protein_g);
+        updateMacro(carbsValue, carbsBar, carbsPercent, plan.carbs_g);
+        updateMacro(fatsValue, fatsBar, fatsPercent, plan.fats_g);
 
-        updateMacro(
-            carbsValue,
-            carbsBar,
-            carbsPercent,
-            plan.carbs_g
-        );
-
-        updateMacro(
-            fatsValue,
-            fatsBar,
-            fatsPercent,
-            plan.fats_g
-        );
-
-        nutritionWater.textContent =
-            `${Number(plan.water_ml).toLocaleString()} ml`;
+        if (nutritionWater) {
+            nutritionWater.textContent =
+                `${Number(plan.water_ml).toLocaleString()} ml`;
+        }
 
         showMessage(
             nutritionResult,
@@ -466,6 +484,7 @@ nutritionForm.addEventListener("submit", async function(event) {
 
     } catch (error) {
         showMessage(nutritionResult, error.message, "error");
+
     } finally {
         setButtonLoading(
             nutritionForm,
@@ -484,7 +503,7 @@ nutritionForm.addEventListener("submit", async function(event) {
 const workoutForm = document.getElementById("workoutForm");
 const workoutResult = document.getElementById("workoutResult");
 
-workoutForm.addEventListener("submit", async function(event) {
+workoutForm?.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     if (!workoutForm.reportValidity()) return;
@@ -496,20 +515,26 @@ workoutForm.addEventListener("submit", async function(event) {
         "Generate workout plan"
     );
 
-    workoutResult.innerHTML = `
-        <div class="empty-state">
-            <div class="empty-icon"><i data-lucide="loader-circle"></i></div>
-            <h3>Building your plan...</h3>
-            <p>Please wait while your workout suggestions are generated.</p>
-        </div>
-    `;
+    if (workoutResult) {
+        workoutResult.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i data-lucide="loader-circle"></i>
+                </div>
+                <h3>Building your plan...</h3>
+                <p>Please wait while your workout suggestions are generated.</p>
+            </div>
+        `;
+    }
 
     refreshIcons();
 
     const data = {
-        goal: document.getElementById("workoutGoal").value,
-        level: document.getElementById("trainingLevel").value,
-        days_per_week: Number(document.getElementById("trainingDays").value)
+        goal: document.getElementById("workoutGoal")?.value,
+        level: document.getElementById("trainingLevel")?.value,
+        days_per_week: Number(
+            document.getElementById("trainingDays")?.value
+        )
     };
 
     try {
@@ -519,11 +544,10 @@ workoutForm.addEventListener("submit", async function(event) {
             throw new Error("The workout service returned an invalid plan.");
         }
 
-        // Build the plan using DOM elements to safely display API text.
         const list = document.createElement("div");
         list.className = "workout-day-list";
 
-        plan.workout_plan.forEach((day, index) => {
+        plan.workout_plan.forEach(day => {
             const item = document.createElement("div");
             item.className = "workout-day";
 
@@ -539,22 +563,23 @@ workoutForm.addEventListener("submit", async function(event) {
 
             item.appendChild(icon);
             item.appendChild(text);
-
             list.appendChild(item);
         });
 
-        workoutResult.replaceChildren(list);
-
+        workoutResult?.replaceChildren(list);
         refreshIcons();
 
     } catch (error) {
-        workoutResult.replaceChildren();
+        if (workoutResult) {
+            workoutResult.replaceChildren();
 
-        const message = document.createElement("p");
-        message.className = "inline-message message-error";
-        message.textContent = error.message;
+            const message = document.createElement("p");
+            message.className = "inline-message message-error";
+            message.textContent = error.message;
 
-        workoutResult.appendChild(message);
+            workoutResult.appendChild(message);
+        }
+
     } finally {
         setButtonLoading(
             workoutForm,
@@ -581,13 +606,11 @@ const weightChange = document.getElementById("weightChange");
 const overviewWeight = document.getElementById("overviewWeight");
 
 
-// Create or update the Chart.js graph
+// Create or update Chart.js graph
 function updateWeightChart(records) {
     const canvas = document.getElementById("weightChart");
 
-    if (!canvas || typeof Chart === "undefined") {
-        return;
-    }
+    if (!canvas || typeof Chart === "undefined") return;
 
     const labels = records.map(record => record.date);
     const weights = records.map(record => Number(record.weight));
@@ -606,7 +629,7 @@ function updateWeightChart(records) {
         type: "line",
 
         data: {
-            labels: labels,
+            labels,
 
             datasets: [{
                 label: "Weight (kg)",
@@ -707,8 +730,10 @@ function updateWeightChart(records) {
 
 // Load progress from Flask
 async function loadProgress() {
-    progressHistory.innerHTML =
-        '<p class="history-empty">Loading your progress...</p>';
+    if (progressHistory) {
+        progressHistory.innerHTML =
+            '<p class="history-empty">Loading your progress...</p>';
+    }
 
     try {
         const response = await fetch(`${API_URL}/progress`);
@@ -726,13 +751,15 @@ async function loadProgress() {
         }
 
         if (!Array.isArray(data.records) || data.records.length === 0) {
-            progressHistory.innerHTML =
-                '<p class="history-empty">No weight records yet. Add your first record!</p>';
+            if (progressHistory) {
+                progressHistory.innerHTML =
+                    '<p class="history-empty">No weight records yet. Add your first record!</p>';
+            }
 
-            startingWeight.textContent = "--";
-            latestWeight.textContent = "--";
-            weightChange.textContent = "--";
-            overviewWeight.textContent = "--";
+            if (startingWeight) startingWeight.textContent = "--";
+            if (latestWeight) latestWeight.textContent = "--";
+            if (weightChange) weightChange.textContent = "--";
+            if (overviewWeight) overviewWeight.textContent = "--";
 
             if (weightChart) {
                 weightChart.destroy();
@@ -745,58 +772,70 @@ async function loadProgress() {
         const firstRecord = data.records[0];
         const lastRecord = data.records[data.records.length - 1];
 
-        startingWeight.textContent = `${firstRecord.weight} kg`;
-        latestWeight.textContent = `${lastRecord.weight} kg`;
-        overviewWeight.textContent = `${lastRecord.weight} kg`;
+        if (startingWeight) {
+            startingWeight.textContent = `${firstRecord.weight} kg`;
+        }
+
+        if (latestWeight) {
+            latestWeight.textContent = `${lastRecord.weight} kg`;
+        }
+
+        if (overviewWeight) {
+            overviewWeight.textContent = `${lastRecord.weight} kg`;
+        }
 
         const totalChange = Number(data.total_change);
 
-        weightChange.textContent =
-            `${totalChange > 0 ? "+" : ""}${totalChange.toFixed(2)} kg`;
+        if (weightChange) {
+            weightChange.textContent =
+                `${totalChange > 0 ? "+" : ""}${totalChange.toFixed(2)} kg`;
 
-        weightChange.style.color =
-            totalChange < 0 ? "#299B70" :
-            totalChange > 0 ? "#D68B39" : "#202020";
+            weightChange.style.color =
+                totalChange < 0 ? "#299B70" :
+                totalChange > 0 ? "#D68B39" : "#202020";
+        }
 
-        // Newest records first in the history list.
-        progressHistory.replaceChildren();
+        if (progressHistory) {
+            progressHistory.replaceChildren();
 
-        const list = document.createElement("ul");
-        list.className = "history-list";
+            const list = document.createElement("ul");
+            list.className = "history-list";
 
-        [...data.records].reverse().forEach(record => {
-            const item = document.createElement("li");
+            [...data.records].reverse().forEach(record => {
+                const item = document.createElement("li");
 
-            const date = document.createElement("span");
-            date.textContent = record.date;
+                const date = document.createElement("span");
+                date.textContent = record.date;
 
-            const weight = document.createElement("span");
-            weight.textContent = `${record.weight} kg`;
+                const weight = document.createElement("span");
+                weight.textContent = `${record.weight} kg`;
 
-            item.appendChild(date);
-            item.appendChild(weight);
+                item.appendChild(date);
+                item.appendChild(weight);
+                list.appendChild(item);
+            });
 
-            list.appendChild(item);
-        });
-
-        progressHistory.appendChild(list);
+            progressHistory.appendChild(list);
+        }
 
         updateWeightChart(data.records);
 
     } catch (error) {
-        progressHistory.innerHTML = "";
+        if (progressHistory) {
+            progressHistory.replaceChildren();
 
-        const message = document.createElement("p");
-        message.className = "history-empty message-error";
-        message.textContent = error.message;
+            const message = document.createElement("p");
+            message.className = "history-empty message-error";
+            message.textContent = error.message;
 
-        progressHistory.appendChild(message);
+            progressHistory.appendChild(message);
+        }
     }
 }
 
 
 // Save a new weight record
-progressForm.addEventListener("submit", async function(event) {
+progressForm?.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     if (!progressForm.reportValidity()) return;
@@ -811,7 +850,7 @@ progressForm.addEventListener("submit", async function(event) {
     showMessage(progressResult, "Saving your weight...");
 
     const data = {
-        weight: Number(progressWeight.value)
+        weight: Number(progressWeight?.value)
     };
 
     try {
@@ -829,6 +868,7 @@ progressForm.addEventListener("submit", async function(event) {
 
     } catch (error) {
         showMessage(progressResult, error.message, "error");
+
     } finally {
         setButtonLoading(
             progressForm,
