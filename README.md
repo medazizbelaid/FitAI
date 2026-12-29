@@ -1,5 +1,18 @@
-
 # FitAI – Complete Fitness Coach
+
+<p align="center">
+  <strong>An AI-powered fitness assistant combining Machine Learning with personalized fitness tools.</strong>
+</p>
+
+<p align="center">
+  🚀 <a href="https://fitai-1-kl3e.onrender.com"><strong>LIVE DEMO – TRY FITAI</strong></a>
+  &nbsp; | &nbsp;
+  💻 <a href="https://github.com/medazizbelaid/FitAI"><strong>GITHUB REPOSITORY</strong></a>
+</p>
+
+---
+
+## About the Project
 
 FitAI is a fitness assistant developed as a university Machine Learning project. It combines a Machine Learning model with rule-based fitness tools to help users understand exercise calorie expenditure, nutrition estimates, workout plans, and weight progress.
 
@@ -9,13 +22,18 @@ FitAI is a fitness assistant developed as a university Machine Learning project.
 - Amen Allah Jebali
 - Mouadh Chebbi
 
+---
+
 ## Features
 
 ### 1. Calorie Prediction
+
 Predicts estimated calories burned during exercise using a trained Random Forest regression model.
 
 ### 2. Nutrition Calculator
+
 Provides estimated daily calorie needs and macronutrient targets based on:
+
 - Age
 - Gender
 - Height
@@ -24,19 +42,23 @@ Provides estimated daily calorie needs and macronutrient targets based on:
 - Fitness goal
 
 ### 3. Workout Generator
+
 Generates a basic workout plan based on the user's fitness goal, experience level, and available training days.
 
 ### 4. Progress Tracking
+
 Allows users to record their weight and visualize changes over time using a chart.
+
+---
 
 ## Machine Learning
 
 The calorie prediction model was trained using the Kaggle Calories Burnt Prediction dataset.
 
-Dataset:
-https://www.kaggle.com/datasets/fmendes/fmendesdat263xdemos
+**Dataset:** [Kaggle – Calories Burnt Prediction](https://www.kaggle.com/datasets/fmendes/fmendesdat263xdemos)
 
-Algorithms evaluated:
+### Algorithms Evaluated
+
 - Linear Regression
 - Decision Tree Regressor
 - Random Forest Regressor
@@ -53,18 +75,22 @@ Algorithms evaluated:
 
 The Random Forest model achieved the best results among the evaluated models and was saved as `models/best_model.pkl`.
 
+---
+
 ## Technologies Used
 
-- Python
-- Flask
-- Scikit-learn
-- Pandas
-- NumPy
-- Joblib
-- HTML
-- CSS
-- JavaScript
-- Chart.js
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Backend | Flask |
+| Machine Learning | Scikit-learn |
+| Data Processing | Pandas, NumPy |
+| Model Serialization | Joblib |
+| Frontend | HTML, CSS, JavaScript |
+| Data Visualization | Chart.js |
+| Deployment | Render |
+
+---
 
 ## Project Structure
 
@@ -75,99 +101,132 @@ FitAI/
 │   ├── calories.csv
 │   ├── fitness_data.csv
 │   └── progress.json
+│
 ├── notebooks/
 │   ├── preprocessing.py
 │   ├── train_models.py
 │   └── test_model.py
+│
 ├── models/
 │   ├── model_results.csv
 │   ├── best_model.pkl
 │   └── gender_encoder.pkl
+│
 ├── api/
 │   ├── app.py
 │   ├── nutrition.py
 │   ├── workout.py
 │   └── progress.py
+│
 ├── frontend/
 │   ├── index.html
 │   ├── style.css
 │   └── script.js
+│
 ├── requirements.txt
 └── README.md
 ```
 
+---
+
 ## Installation
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/medazizbelaid/FitAI.git
 cd FitAI
 ```
 
-### 2. Create a virtual environment
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv .venv
 ```
 
-### 3. Activate the environment
+### 3. Activate the Environment
 
-Windows PowerShell:
+**Windows PowerShell:**
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-### 4. Install dependencies
+### 4. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Running the Application
+---
 
-### 1. Start the Flask backend
+## Running the Application Locally
 
-From the project root:
+### 1. Start the Flask Backend
+
+From the project root, execute:
 
 ```bash
 python api/app.py
 ```
 
-The API runs at:
+The backend will be available at:
 
-http://127.0.0.1:5000
+`http://127.0.0.1:5000`
 
-### 2. Start the frontend
+### 2. Start the Frontend
 
-Open the `frontend` folder in VS Code.
+1. Open the `frontend` folder in Visual Studio Code.
+2. Open `index.html`.
+3. Right-click and select **Open with Live Server**.
+4. The FitAI interface will open in your browser.
 
-Right-click `index.html` and select **Open with Live Server**.
+Keep both the Flask backend and Live Server running while using the application.
 
-The website will open in your browser.
+---
 
-Keep both the Flask backend and Live Server running while using FitAI.
+## Deployment
+
+FitAI is deployed using **Render**.
+
+🌐 **Live Application:** [https://fitai-1-kl3e.onrender.com](https://fitai-1-kl3e.onrender.com)
+
+---
 
 ## API Endpoints
 
 | Endpoint | Method | Description |
 |---|---|---|
-| `/` | GET | Check API status |
+| `/` | GET | Application homepage |
 | `/predict` | POST | Predict exercise calories |
 | `/nutrition` | POST | Calculate nutrition estimates |
 | `/workout` | POST | Generate a workout plan |
 | `/progress` | GET | Retrieve weight records |
 | `/progress` | POST | Add a weight record |
 
+---
+
 ## Important Notes
 
 - Calorie predictions are estimates based on the training dataset.
-- Nutrition calculations are general estimates, not medical advice.
+- Nutrition calculations are general estimates and are not medical advice.
 - Workout plans are basic suggestions and should be adapted to individual needs.
-- The Machine Learning model predicts exercise calories only. Nutrition and workout recommendations are generated by separate rule-based modules.
+- The Machine Learning model predicts exercise calories only.
+- Nutrition and workout recommendations are generated by separate rule-based modules.
 - Progress records are stored locally in `data/progress.json`.
+
+---
 
 ## Project Goal
 
 The goal of FitAI is to demonstrate how Machine Learning, backend development, and frontend technologies can be combined to build an accessible fitness assistance application.
+
+---
+
+<p align="center">
+  <strong>FitAI – Bringing Machine Learning into Fitness.</strong>
+</p>
+
+<p align="center">
+  Developed as a University Machine Learning Project.
+</p>
